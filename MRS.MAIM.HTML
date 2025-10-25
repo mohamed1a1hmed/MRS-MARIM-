@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mrs.Maryam  — Grammar Quiz</title>
+  <style>
+    :root{
+      --max-width: 900px;
+      --accent: #0b5fff;
+    }
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: #ffffff;
+      color:#111;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    .container{
+      max-width:var(--max-width);
+      margin:28px auto;
+      padding:28px;
+      box-shadow: 0 0 0 rgba(0,0,0,0);
+    }
+    header{
+      text-align:left;
+      margin-bottom:18px;
+      border-bottom:1px solid #eee;
+      padding-bottom:10px;
+    }
+    header h1{
+      margin:0;
+      font-size:20px;
+      font-weight:600;
+    }
+    header p{
+      margin:6px 0 0 0;
+      color:#555;
+      font-size:13px;
+    }
+
+    form{
+      margin-top:18px;
+    }
+    .question{
+      padding:12px 0;
+      border-bottom:1px dashed #f0f0f0;
+    }
+    .q-title{
+      margin:0 0 8px 0;
+      font-weight:600;
+      font-size:15px;
+    }
+    .options{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    label.option{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      cursor:pointer;
+      user-select:none;
+      padding:6px 8px;
+      border-radius:6px;
+    }
+    input[type="radio"]{
+      width:16px;
+      height:16px;
+    }
+    .controls{
+      margin-top:18px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    button{
+      padding:10px 14px;
+      border-radius:8px;
+      border:1px solid #ddd;
+      background:#fff;
+      cursor:pointer;
+      font-weight:600;
+    }
+    button.primary{
+      background:var(--accent);
+      color:#fff;
+      border-color:transparent;
+    }
+    .result{
+      margin-top:18px;
+      padding:14px;
+      border-radius:8px;
+      background:#fbfbfb;
+      border:1px solid #f0f0f0;
+    }
+    .result .counts{
+      display:flex;
+      gap:14px;
+      align-items:center;
+      font-weight:700;
+    }
+    .wrong-list{
+      margin-top:12px;
+    }
+    .wrong-item{
+      margin-bottom:8px;
+      padding:8px;
+      border-radius:6px;
+      background:#fff;
+      border:1px solid #f2f2f2;
+    }
+    .correct { color: #0a8a00; font-weight:700; }
+    .incorrect { color: #c62828; font-weight:700; }
+    footer{
+      margin-top:22px;
+      font-size:13px;
+      color:#666;
+      border-top:1px solid #f0f0f0;
+      padding-top:10px;
+      text-align:left;
+    }
+    .meta{
+      font-size:12px;
+      color:#777;
+    }
+    @media (max-width:520px){
+      .container{ padding:14px; margin:14px; }
+      header h1{ font-size:18px;}
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="main">
+    <header>
+      <h1>Mrs.Maryam — Present Simple & Present Perfect Quiz</h1>
+      <p class="meta">20 multiple-choice questions. Choose the best answer and click <strong>Submit Quiz</strong>.</p>
+    </header>
+
+    <form id="quizForm" aria-label="Grammar quiz">
+      <!-- QUESTIONS -->
+      <!-- Each question object below corresponds to JS data; ids: q1..q20 -->
+      <div id="questionsRoot">
+        <!-- Questions will be injected here by JavaScript -->
+      </div>
+
+      <div class="controls">
+        <button type="button" id="submitBtn" class="primary">Submit Quiz</button>
+        <button type="button" id="retryBtn">Retry</button>
+      </div>
+    </form>
+
+    <div id="resultArea" class="result" style="display:none;" aria-live="polite"></div>
+
+    <footer>
+      <div>Created by <strong>Mrs.Maryam </strong></div>
+    </footer>
+  </div>
+
+  <script>
+    /* Quiz data: 20 questions (mix of Present Simple and Present Perfect)
+       Each item: { id, text, options: [a,b,c,d], correctIndex (0..3) }
+    */
+    const quizData = [
+      { id: "q1",  text: "She ______ to Paris three times.", options: ["has been", "is", "was", "have been"], correctIndex: 0 },
+      { id: "q2",  text: "He usually ______ breakfast at 7 a.m.", options: ["have", "has", "is having", "had"], correctIndex: 1 },
+      { id: "q3",  text: "They ______ already ______ their homework.", options: ["have / finished", "has / finished", "had / finish", "are / finishing"], correctIndex: 0 },
+      { id: "q4",  text: "My brother ______ football every weekend.", options: ["plays", "is play", "play", "has played"], correctIndex: 0 },
+      { id: "q5",  text: "I ______ never ______ sushi before.", options: ["have / eaten", "has / eaten", "had / eaten", "am / eaten"], correctIndex: 0 },
+      { id: "q6",  text: "Water ______ at 100°C.", options: ["boils", "is boiling", "has boiled", "boiled"], correctIndex: 0 },
+      { id: "q7",  text: "She can't come — she ______ to work today.", options: ["has gone", "went", "goes", "gone"], correctIndex: 0 },
+      { id: "q8",  text: "We usually ______ to school by bus.", options: ["go", "went", "gone", "are going"], correctIndex: 0 },
+      { id: "q9",  text: "He ______ in the same company since 2010.", options: ["has worked", "worked", "works", "is working"], correctIndex: 0 },
+      { id: "q10", text: "I often ______ coffee in the morning.", options: ["drink", "drank", "drinks", "have drunk"], correctIndex: 0 },
+      { id: "q11", text: "They ______ just ______ a new house.", options: ["have / bought", "has / bought", "had / bought", "are / buying"], correctIndex: 0 },
+      { id: "q12", text: "How often ______ you visit your grandparents?", options: ["do", "does", "are", "did"], correctIndex: 0 },
+      { id: "q13", text: "She ______ already ______ that movie twice.", options: ["has / seen", "have / seen", "had / saw", "is / watched"], correctIndex: 0 },
+      { id: "q14", text: "The sun ______ in the east.", options: ["rises", "rise", "has risen", "is rising"], correctIndex: 0 },
+      { id: "q15", text: "I ______ just ______ an important email.", options: ["have / sent", "has / sent", "had / sent", "sent"], correctIndex: 0 },
+      { id: "q16", text: "He never ______ meat.", options: ["eats", "eat", "has eaten", "is eating"], correctIndex: 0 },
+      { id: "q17", text: "We ______ since morning and we are tired.", options: ["have been working", "are working", "worked", "worked been"], correctIndex: 0 },
+      { id: "q18", text: "Does she ______ tennis every Sunday?", options: ["play", "plays", "played", "has played"], correctIndex: 0 },
+      { id: "q19", text: "I ______ in London last year.", options: ["lived", "have lived", "live", "has lived"], correctIndex: 0 },
+      { id: "q20", text: "They ______ already ______ the test.", options: ["have / finished", "has / finished", "finished", "are / finishing"], correctIndex: 0 }
+    ];
+
+    // Render questions
+    const root = document.getElementById('questionsRoot');
+
+    function renderQuestions() {
+      root.innerHTML = "";
+      quizData.forEach((q, idx) => {
+        const qDiv = document.createElement('div');
+        qDiv.className = "question";
+        qDiv.id = q.id;
+
+        const title = document.createElement('p');
+        title.className = "q-title";
+        title.textContent = (idx + 1) + ". " + q.text;
+
+        const opts = document.createElement('div');
+        opts.className = "options";
+        q.options.forEach((opt, i) => {
+          const label = document.createElement('label');
+          label.className = "option";
+          label.htmlFor = `${q.id}_opt${i}`;
+
+          const radio = document.createElement('input');
+          radio.type = "radio";
+          radio.name = q.id;
+          radio.id = `${q.id}_opt${i}`;
+          radio.value = i;
+          radio.setAttribute('aria-label', `Option ${String.fromCharCode(65+i)} for question ${idx+1}`);
+
+          const span = document.createElement('span');
+          span.textContent = opt;
+
+          label.appendChild(radio);
+          label.appendChild(span);
+          opts.appendChild(label);
+        });
+
+        qDiv.appendChild(title);
+        qDiv.appendChild(opts);
+        root.appendChild(qDiv);
+      });
+    }
+
+    renderQuestions();
+
+    // Utility to get selected answers
+    function getAnswers() {
+      const answers = {};
+      quizData.forEach(q => {
+        const radios = document.getElementsByName(q.id);
+        let selected = null;
+        radios.forEach ? radios.forEach(r => {
+          if (r.checked) selected = Number(r.value);
+        }) : Array.from(radios).forEach(r => {
+          if (r.checked) selected = Number(r.value);
+        });
+        answers[q.id] = selected; // may be null
+      });
+      return answers;
+    }
+
+    // Submit logic
+    const submitBtn = document.getElementById('submitBtn');
+    const retryBtn = document.getElementById('retryBtn');
+    const resultArea = document.getElementById('resultArea');
+
+    submitBtn.addEventListener('click', () => {
+      const answers = getAnswers();
+      let correctCount = 0;
+      let unanswered = 0;
+      const wrongItems = [];
+
+      // Clear previous highlights
+      document.querySelectorAll('.question').forEach(qel => {
+        qel.style.background = '';
+      });
+
+      quizData.forEach((q, idx) => {
+        const selected = answers[q.id];
+        if (selected === null) {
+          unanswered++;
+          wrongItems.push({
+            idx: idx+1,
+            text: q.text,
+            user: null,
+            correct: q.options[q.correctIndex]
+          });
+        } else if (selected === q.correctIndex) {
+          correctCount++;
+        } else {
+          wrongItems.push({
+            idx: idx+1,
+            text: q.text,
+            user: q.options[selected],
+            correct: q.options[q.correctIndex]
+          });
+        }
+      });
+
+      const total = quizData.length;
+      const wrongCount = total - correctCount - unanswered;
+      const incorrectCount = total - correctCount;
+      const percent = Math.round((correctCount/total) * 100);
+
+      // Display result summary
+      resultArea.style.display = 'block';
+      resultArea.innerHTML = `
+        <div class="counts">
+          <div class="correct">Correct: ${correctCount} / ${total}</div>
+          <div class="incorrect">Incorrect: ${incorrectCount} / ${total}</div>
+          <div style="margin-left:auto; font-weight:700;">Score: ${percent}%</div>
+        </div>
+        <div style="margin-top:10px; color:#555;">${unanswered>0 ? 'You left ' + unanswered + ' question(s) unanswered.' : ''}</div>
+      `;
+
+      // Detailed wrong list
+      if (wrongItems.length > 0) {
+        const listRoot = document.createElement('div');
+        listRoot.className = 'wrong-list';
+        listRoot.innerHTML = '<h4 style="margin:10px 0 8px 0;">Review incorrect / unanswered questions:</h4>';
+        wrongItems.forEach(item => {
+          const itemDiv = document.createElement('div');
+          itemDiv.className = 'wrong-item';
+          const userAns = item.user === null ? '<em>Not answered</em>' : `<span class="incorrect">${escapeHtml(item.user)}</span>`;
+          itemDiv.innerHTML = `<div><strong>Q${item.idx}.</strong> ${escapeHtml(item.text)}</div>
+                               <div style="margin-top:6px;"><strong>Your answer:</strong> ${userAns}</div>
+                               <div><strong>Correct answer:</strong> <span class="correct">${escapeHtml(item.correct)}</span></div>`;
+          listRoot.appendChild(itemDiv);
+        });
+        resultArea.appendChild(listRoot);
+      } else {
+        const congrats = document.createElement('div');
+        congrats.style.marginTop = '12px';
+        congrats.style.fontWeight = '700';
+        congrats.textContent = 'Excellent — you got all questions correct!';
+        resultArea.appendChild(congrats);
+      }
+
+      // Highlight correct/wrong choices visually and disable further change
+      quizData.forEach(q => {
+        const qDiv = document.getElementById(q.id);
+        const radios = qDiv.querySelectorAll('input[type="radio"]');
+        radios.forEach(r => {
+          const parent = r.parentElement;
+          parent.style.opacity = '0.6';
+          // highlight the correct option
+          if (Number(r.value) === q.correctIndex) {
+            parent.style.background = '#f3fff3';
+            parent.style.border = '1px solid #e6f4e6';
+          }
+          // highlight wrong user selection
+          if (r.checked && Number(r.value) !== q.correctIndex) {
+            parent.style.background = '#fff6f6';
+            parent.style.border = '1px solid #f6d6d6';
+          }
+          r.disabled = true;
+        });
+      });
+
+      // Scroll to result
+      resultArea.scrollIntoView({behavior: 'smooth', block: 'center'});
+    });
+
+    retryBtn.addEventListener('click', () => {
+      // Reset radios and UI
+      document.querySelectorAll('input[type="radio"]').forEach(r => {
+        r.checked = false;
+        r.disabled = false;
+      });
+      document.querySelectorAll('.option').forEach(o => {
+        o.style.background = '';
+        o.style.border = '';
+        o.style.opacity = '1';
+      });
+      resultArea.style.display = 'none';
+      resultArea.innerHTML = '';
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+
+    // small helper to escape HTML in injected strings
+    function escapeHtml(str){
+      return String(str).replace(/[&<>"']/g, function(m){
+        return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m];
+      });
+    }
+  </script>
+</body>
+</html>
